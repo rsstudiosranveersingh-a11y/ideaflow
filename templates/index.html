@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IdeaFlow</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+/* ================= BASE ================= */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Inter',sans-serif;
+    background:#f8fafc;
+    color:#111827;
+}
+
+/* NAV */
+nav{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:25px 50px;
+    background:white;
+    border-bottom:1px solid #e5e7eb;
+}
+
+.logo{
+    font-size:34px;
+    font-weight:800;
+}
+
+/* HERO */
+.hero{
+    padding:40px 50px;
+}
+
+.hero h1{font-size:54px;}
+.hero p{color:#6b7280;}
+
+/* BOARD */
+.board{
+    display:flex;
+    gap:20px;
+    padding:0 50px 50px;
+    overflow-x:auto;
+}
+
+/* COLUMN */
+.column{
+    min-width:260px;
+    height:520px;
+    border-radius:16px;
+    padding:20px;
+    overflow-y:auto;
+    border:1px solid #e5e7eb;
+    background:white;
+}
+
+/* TOP COLORS (clean + modern) */
+#thinking{border-top:4px solid #6366f1;}
+#todo{border-top:4px solid #f59e0b;}
+#progress{border-top:4px solid #06b6d4;}
+#completed{border-top:4px solid #22c55e;}
+
+/* HEADER */
+.column-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+}
+
+/* TITLE */
+.column-header h3{
+    font-size:15px;
+    font-weight:700;
+    letter-spacing:0.3px;
+}
+
+/* COUNT */
+.count{
+    width:26px;
+    height:26px;
+    border-radius:8px;
+    background:#f1f5f9;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:12px;
+    font-weight:600;
+}
+
+/* ================= MODERN + BUTTON ================= */
+.add-btn{
+    width:30px;
+    height:30px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899);
+    color:white;
+    font-size:18px;
+    font-weight:800;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:0.2s;
+    box-shadow:0 8px 20px rgba(99,102,241,0.25);
+}
+
+.add-btn:hover{
+    transform:translateY(-2px) scale(1.05);
+}
+
+/* CARD */
+.idea-card{
+    background:white;
+    border:1px solid #e5e7eb;
+    padding:12px;
+    border-radius:12px;
+    margin-bottom:10px;
+    cursor:pointer;
+    position:relative;
+    transition:0.2s;
+}
+
+.idea-card:hover{
+    transform:translateY(-2px);
+}
+
+/* DELETE IDEA BUTTON */
+.delete-btn{
+    position:absolute;
+    top:6px;
+    right:6px;
+    background:#ef4444;
+    color:white;
+    border:none;
+    border-radius:6px;
+    font-size:10px;
+    padding:3px 6px;
+    cursor:pointer;
+}
+
+/* MODAL */
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.5);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+
+.modal-box{
+    background:white;
+    padding:20px;
+    border-radius:14px;
+    width:340px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.2);
+}
+
+input,textarea{
+    width:100%;
+    padding:10px;
+    margin-bottom:10px;
+    border:1px solid #e5e7eb;
+    border-radius:10px;
+    outline:none;
+}
+
+/* MODAL BUTTONS */
+.modal-box button{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.modal-box button:first-of-type{
+    background:linear-gradient(135deg,#6366f1,#8b5cf6,#ec4899);
+    color:white;
+}
+
+.modal-box button:last-of-type{
+    background:#f3f4f6;
+    margin-top:8px;
+}
+
+/* SIDE PANEL */
+.side-panel{
+    position:fixed;
+    right:0;
+    top:0;
+    width:320px;
+    height:100%;
+    background:white;
+    border-left:1px solid #e5e7eb;
+    padding:15px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+/* PANEL BOX */
+.panel-box{
+    background:#f9fafb;
+    border:1px solid #e5e7eb;
+    border-radius:10px;
+    padding:10px;
+}
+
+/* PROGRESS INPUT */
+.progress-input{
+    display:flex;
+    gap:8px;
+}
+
+.progress-input input{
+    flex:1;
+    padding:8px;
+    border-radius:8px;
+    border:1px solid #e5e7eb;
+}
+
+.progress-input button{
+    background:linear-gradient(135deg,#6366f1,#8b5cf6);
+    color:white;
+    border:none;
+    border-radius:8px;
+    padding:8px 10px;
+    cursor:pointer;
+}
+
+/* PROGRESS ITEM */
+.progress-item{
+    display:flex;
+    justify-content:space-between;
+    background:white;
+    border:1px solid #e5e7eb;
+    padding:8px;
+    border-radius:8px;
+    margin-top:5px;
+}
+
+.progress-item button{
+    background:#ef4444;
+    color:white;
+    border:none;
+    padding:4px 8px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.active{
+    border:2px solid #6366f1 !important;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav>
+<div class="logo">IdeaFlow</div>
+</nav>
+
+<section class="hero">
+<h1>Your Ideas</h1>
+<p>Organize your thoughts</p>
+</section>
+
+<!-- BOARD -->
+<div class="board">
+
+<div class="column" id="thinking">
+<div class="column-header">
+<h3>Thinking</h3>
+<button class="add-btn" onclick="openModal('thinking')">+</button>
+<div class="count">0</div>
+</div>
+</div>
+
+<div class="column" id="todo">
+<div class="column-header">
+<h3>To-Do</h3>
+<button class="add-btn" onclick="openModal('todo')">+</button>
+<div class="count">0</div>
+</div>
+</div>
+
+<div class="column" id="progress">
+<div class="column-header">
+<h3>In Progress</h3>
+<button class="add-btn" onclick="openModal('progress')">+</button>
+<div class="count">0</div>
+</div>
+</div>
+
+<div class="column" id="completed">
+<div class="column-header">
+<h3>Completed</h3>
+<button class="add-btn" onclick="openModal('completed')">+</button>
+<div class="count">0</div>
+</div>
+</div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+<div class="modal-box">
+<h3>Create Idea</h3>
+<input id="title" placeholder="Title">
+<textarea id="desc" placeholder="Description"></textarea>
+<button onclick="saveIdea()">Save Idea</button>
+<button onclick="closeModal()">Cancel</button>
+</div>
+</div>
+
+<!-- SIDE PANEL -->
+<div class="side-panel">
+
+<div class="panel-box" id="ideaBox">Click idea</div>
+
+<div class="panel-box">
+<div class="progress-input">
+<input id="progressText" placeholder="Type progress...">
+<button onclick="addProgress()">+</button>
+</div>
+
+<div id="progressList"></div>
+</div>
+
+</div>
+
+<script>
+
+let dragged=null;
+let idCounter=0;
+let store={};
+let selectedId=null;
+let selectedColumn="thinking";
+let progressStore={};
+
+/* DRAG */
+function enableDrag(card){
+    card.addEventListener("dragstart",()=>dragged=card);
+}
+
+document.querySelectorAll(".column").forEach(col=>{
+    col.addEventListener("dragover",e=>e.preventDefault());
+    col.addEventListener("drop",()=>{
+        if(dragged){
+            col.appendChild(dragged);
+            update();
+        }
+    });
+});
+
+/* MODAL */
+function openModal(col){
+    selectedColumn=col;
+    document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+    document.getElementById("modal").style.display="none";
+}
+
+/* SAVE IDEA */
+function saveIdea(){
+
+    const title=document.getElementById("title").value;
+    const desc=document.getElementById("desc").value;
+    if(!title) return;
+
+    const id="id-"+idCounter++;
+
+    const card=document.createElement("div");
+    card.className="idea-card";
+    card.draggable=true;
+    card.dataset.id=id;
+
+    enableDrag(card);
+
+    card.innerHTML=`
+        <div class="idea-title">${title}</div>
+        <div class="idea-desc">${desc}</div>
+        <button class="delete-btn" onclick="deleteIdea(event,'${id}')">x</button>
+    `;
+
+    store[id]={title,desc};
+
+    card.onclick=()=>show(id);
+
+    document.getElementById(selectedColumn).appendChild(card);
+
+    closeModal();
+    update();
+}
+
+/* DELETE IDEA */
+function deleteIdea(e,id){
+    e.stopPropagation();
+
+    delete store[id];
+    delete progressStore[id];
+
+    const el=document.querySelector(`[data-id='${id}']`);
+    if(el) el.remove();
+
+    if(selectedId===id){
+        selectedId=null;
+        document.getElementById("ideaBox").innerHTML="Click idea";
+        document.getElementById("progressList").innerHTML="";
+    }
+
+    update();
+}
+
+/* SHOW IDEA */
+function show(id){
+
+    selectedId=id;
+
+    document.querySelectorAll(".idea-card").forEach(c=>c.classList.remove("active"));
+    const el=document.querySelector(`[data-id='${id}']`);
+    if(el) el.classList.add("active");
+
+    const d=store[id];
+
+    document.getElementById("ideaBox").innerHTML=`
+        <b>${d.title}</b>
+        <p style="color:#6b7280;font-size:13px">${d.desc}</p>
+    `;
+
+    renderProgress();
+}
+
+/* PROGRESS */
+function addProgress(){
+
+    if(!selectedId){
+        alert("Select an idea first");
+        return;
+    }
+
+    const input=document.getElementById("progressText");
+    const val=input.value.trim();
+
+    if(!val){
+        alert("Write progress first");
+        return;
+    }
+
+    if(!progressStore[selectedId]){
+        progressStore[selectedId]=[];
+    }
+
+    progressStore[selectedId].push(val);
+    input.value="";
+
+    renderProgress();
+}
+
+function deleteProgress(i){
+    progressStore[selectedId].splice(i,1);
+    renderProgress();
+}
+
+function renderProgress(){
+
+    const box=document.getElementById("progressList");
+
+    if(!selectedId || !progressStore[selectedId] || progressStore[selectedId].length===0){
+        box.innerHTML="<div style='color:#9ca3af'>No progress yet</div>";
+        return;
+    }
+
+    box.innerHTML="";
+
+    progressStore[selectedId].forEach((p,i)=>{
+        const div=document.createElement("div");
+        div.className="progress-item";
+
+        div.innerHTML=`
+            <span>${p}</span>
+            <button onclick="deleteProgress(${i})">X</button>
+        `;
+
+        box.appendChild(div);
+    });
+}
+
+/* COUNT */
+function update(){
+    document.querySelectorAll(".column").forEach(col=>{
+        col.querySelector(".count").innerText=
+            col.querySelectorAll(".idea-card").length;
+    });
+}
+
+</script>
+
+</body>
+</html>
